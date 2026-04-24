@@ -1,0 +1,363 @@
+{
+  "title": "Security Anomaly Detection Dashboard",
+  "uid": "sec-anomaly-v1",
+  "version": 3,
+  "schemaVersion": 38,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "timezone": "browser",
+  "tags": ["security", "sre", "infosec"],
+  "style": "dark",
+  "panels": [
+
+    {
+      "id": 1,
+      "title": "🔴 Overall Threat Score",
+      "type": "gauge",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 6 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "max(security_threat_score)",
+        "legendFormat": "Max Threat Score"
+      }],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "orientation": "auto",
+        "showThresholdLabels": true,
+        "showThresholdMarkers": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 100,
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 25 },
+              { "color": "orange", "value": 50 },
+              { "color": "red", "value": 75 }
+            ]
+          }
+        }
+      }
+    },
+
+    {
+      "id": 2,
+      "title": "🔐 Data Egress Anomaly Score",
+      "type": "gauge",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 6 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "max(security_data_egress_anomaly_score)",
+        "legendFormat": "Anomaly Score"
+      }],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "showThresholdMarkers": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 1,
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 0.3 },
+              { "color": "orange", "value": 0.5 },
+              { "color": "red", "value": 0.7 }
+            ]
+          }
+        }
+      }
+    },
+
+    {
+      "id": 3,
+      "title": "🚨 Failed Login Rate (per second)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 6 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "sum(rate(security_failed_login_total[1m]))",
+        "legendFormat": "Failed Logins/sec"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "red" },
+          "custom": { "lineWidth": 2, "fillOpacity": 20 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 5 }
+            ]
+          }
+        }
+      },
+      "options": { "tooltip": { "mode": "single" } }
+    },
+
+    {
+      "id": 4,
+      "title": "💻 CPU Usage by Instance (%)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 6, "w": 12, "h": 7 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "cloud_cpu_usage_percent",
+        "legendFormat": "{{server}} ({{region}})"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0, "max": 100,
+          "custom": { "lineWidth": 2, "fillOpacity": 10 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 70 },
+              { "color": "red", "value": 85 }
+            ]
+          }
+        }
+      }
+    },
+
+    {
+      "id": 5,
+      "title": "🌐 Network Egress by Instance (bytes/sec)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 6, "w": 12, "h": 7 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "cloud_network_out_bytes",
+        "legendFormat": "{{server}}"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "custom": { "lineWidth": 2, "fillOpacity": 10 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 15000000 },
+              { "color": "red", "value": 30000000 }
+            ]
+          }
+        }
+      }
+    },
+
+    {
+      "id": 6,
+      "title": "🛡️ Threat Score Timeline — All Instances",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 13, "w": 24, "h": 7 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "security_threat_score",
+        "legendFormat": "{{server}}"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 100,
+          "unit": "none",
+          "custom": { "lineWidth": 2, "fillOpacity": 15 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 25 },
+              { "color": "orange", "value": 50 },
+              { "color": "red", "value": 75 }
+            ]
+          }
+        }
+      },
+      "options": {
+        "tooltip": { "mode": "multi" },
+        "legend": { "displayMode": "table", "placement": "right", "calcs": ["last", "max"] }
+      }
+    },
+
+    {
+      "id": 7,
+      "title": "📊 Active Sessions by Service",
+      "type": "bargauge",
+      "gridPos": { "x": 0, "y": 20, "w": 8, "h": 6 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "security_active_sessions",
+        "legendFormat": "{{service}}"
+      }],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "orientation": "horizontal",
+        "displayMode": "gradient"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 200 },
+              { "color": "red", "value": 400 }
+            ]
+          }
+        }
+      }
+    },
+
+    {
+      "id": 8,
+      "title": "🔍 Port Scan Detection",
+      "type": "stat",
+      "gridPos": { "x": 8, "y": 20, "w": 4, "h": 6 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "max(security_port_scan_detected)",
+        "legendFormat": "Port Scan"
+      }],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "✅ CLEAR", "color": "green" }, "1": { "text": "🚨 SCANNING", "color": "red" } } }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+
+    {
+      "id": 9,
+      "title": "📉 SLO Error Budget Remaining",
+      "type": "bargauge",
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 6 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "slo_error_budget_remaining_percent",
+        "legendFormat": "{{service}}"
+      }],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "orientation": "horizontal",
+        "displayMode": "lcd"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0, "max": 100,
+          "unit": "percent",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "orange", "value": 25 },
+              { "color": "yellow", "value": 50 },
+              { "color": "green", "value": 75 }
+            ]
+          }
+        }
+      }
+    },
+
+    {
+      "id": 10,
+      "title": "⏱️ Request Latency p99 (seconds)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 26, "w": 12, "h": 7 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "histogram_quantile(0.99, rate(slo_request_latency_seconds_bucket[2m]))",
+        "legendFormat": "p99 {{service}}"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": { "lineWidth": 2, "fillOpacity": 8 }
+        }
+      }
+    },
+
+    {
+      "id": 11,
+      "title": "❌ HTTP Error Rate by Service (%)",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 26, "w": 12, "h": 7 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "slo_error_rate_percent",
+        "legendFormat": "{{service}}"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "custom": { "lineWidth": 2, "fillOpacity": 10 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 10 }
+            ]
+          }
+        }
+      }
+    },
+
+    {
+      "id": 12,
+      "title": "🔑 Privilege Escalation Attempts (rate/2m)",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 33, "w": 12, "h": 6 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "sum(rate(security_privilege_escalation_total[2m]))",
+        "legendFormat": "Escalation Attempts/sec"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "orange" },
+          "custom": { "lineWidth": 2, "fillOpacity": 20 }
+        }
+      }
+    },
+
+    {
+      "id": 13,
+      "title": "💾 Disk I/O Operations/sec",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 33, "w": 12, "h": 6 },
+      "datasource": "Prometheus",
+      "targets": [{
+        "expr": "cloud_disk_io_ops",
+        "legendFormat": "{{server}}"
+      }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "iops",
+          "custom": { "lineWidth": 1, "fillOpacity": 8 }
+        }
+      }
+    }
+
+  ]
+}

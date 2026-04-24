@@ -1,0 +1,131 @@
+groups:
+  # ─────────────────────────────────────────
+  #  SECURITY ALERTS
+  # ─────────────────────────────────────────
+  - name: security_alerts
+    interval: 10s
+    rules:
+
+      - alert: CredentialStuffingAttack
+        expr: rate(security_failed_login_total[1m]) > 5
+        for: 20s
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "🚨 Credential Stuffing Attack Detected"
+          description: "Failed login rate exceeded 5/sec for >20s. Rate: {{ $value | printf \"%.1f\" }}/sec. Possible brute force or credential stuffing attack in progress."
+
+      - alert: HighThreatScore
+        expr: security_threat_score > 50
+        for: 15s
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "🔴 High Threat Score on {{ $labels.instance }}"
+          description: "Threat score is {{ $value | printf \"%.0f\" }}/100 on instance {{ $labels.instance }}. Immediate investigation required."
+
+      - alert: DataExfiltrationAnomaly
+        expr: security_data_egress_anomaly_score > 0.7
+        for: 15s
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "🚨 Data Exfiltration Detected on {{ $labels.instance }}"
+          description: "Anomaly score is {{ $value | printf \"%.2f\" }} (threshold: 0.70) on {{ $labels.instance }}. Abnormal data egress pattern detected — possible data exfiltration."
+
+      - alert: PortScanDetected
+        expr: security_port_scan_detected == 1
+        for: 0s
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "⚠️ Port Scan Detected from {{ $labels.source_ip }}"
+          description: "Port scanning activity detected from IP {{ $labels.source_ip }}. Reconnaissance activity may indicate preparation for attack."
+
+      - alert: PrivilegeEscalationAttempt
+        expr: rate(security_privilege_escalation_total[2m]) > 0
+        for: 0s
+        labels:
+          severity: critical
+          category: security
+        annotations:
+          summary: "🚨 Privilege Escalation Attempt"
+          description: "Privilege escalation attempts detected. Rate: {{ $value | printf \"%.2f\" }}/sec. User {{ $labels.user }} attempting to access {{ $labels.resource }}."
+
+      - alert: SessionSpike
+        expr: security_active_sessions > 400
+        for: 20s
+        labels:
+          severity: warning
+          category: security
+        annotations:
+          summary: "⚠️ Abnormal Session Count on {{ $labels.service }}"
+          description: "Active sessions ({{ $value | printf \"%.0f\" }}) far exceed baseline on {{ $labels.service }}. Could indicate bot traffic or DDoS."
+
+  # ─────────────────────────────────────────
+  #  INFRASTRUCTURE ALERTS
+  # ─────────────────────────────────────────
+  - name: infrastructure_alerts
+    interval: 10s
+    rules:
+
+      - alert: HighCPUUsage
+        expr: cloud_cpu_usage_percent > 85
+        for: 30s
+        labels:
+          severity: warning
+          category: infrastructure
+        annotations:
+          summary: "⚠️ High CPU on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value | printf \"%.1f\" }}% on {{ $labels.instance }} ({{ $labels.region }}). May indicate attack-driven load."
+
+      - alert: NetworkEgressSpike
+        expr: cloud_network_out_bytes > 30000000
+        for: 20s
+        labels:
+          severity: warning
+          category: infrastructure
+        annotations:
+          summary: "⚠️ Network Egress Spike on {{ $labels.instance }}"
+          description: "Network out is {{ $value | humanize }}B/s on {{ $labels.instance }}. Unusually high egress — check for data exfiltration."
+
+  # ─────────────────────────────────────────
+  #  SLO ALERTS
+  # ─────────────────────────────────────────
+  - name: slo_alerts
+    interval: 10s
+    rules:
+
+      - alert: ErrorBudgetBurning
+        expr: slo_error_budget_remaining_percent < 50
+        for: 30s
+        labels:
+          severity: warning
+          category: slo
+        annotations:
+          summary: "⚠️ Error Budget Burning Fast: {{ $labels.service }}"
+          description: "Error budget for {{ $labels.service }} is only {{ $value | printf \"%.1f\" }}% remaining. At this rate SLO will be breached."
+
+      - alert: ServiceErrorRateHigh
+        expr: slo_error_rate_percent > 10
+        for: 20s
+        labels:
+          severity: critical
+          category: slo
+        annotations:
+          summary: "🔴 High Error Rate: {{ $labels.service }}"
+          description: "Error rate for {{ $labels.service }} is {{ $value | printf \"%.1f\" }}%. SLO target breach imminent."
+
+      - alert: ServiceUptimeDegraded
+        expr: slo_service_uptime_percent < 99.0
+        for: 30s
+        labels:
+          severity: warning
+          category: slo
+        annotations:
+          summary: "⚠️ Uptime Degraded: {{ $labels.service }}"
+          description: "Service {{ $labels.service }} uptime is {{ $value | printf \"%.3f\" }}%, below 99.0% SLO target."
